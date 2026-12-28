@@ -12,8 +12,15 @@ export function assertType<T>(
   }
 }
 
+const _BASE64_CHUNK_SIZE = 8192;
+
 export function _base64Encode(data: Uint8Array, opts?: Base64Options): Base64 {
-  let encoded = btoa(String.fromCodePoint(...data));
+  let binary = "";
+  for (let offset = 0; offset < data.length; offset += _BASE64_CHUNK_SIZE) {
+    const chunk = data.subarray(offset, offset + _BASE64_CHUNK_SIZE);
+    binary += String.fromCodePoint(...chunk);
+  }
+  let encoded = btoa(binary);
   if (opts?.urlSafe) {
     encoded = encoded
       .replace(/\+/g, "-")
